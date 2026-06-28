@@ -1,0 +1,8 @@
+# Local dev tooling config for pnpm 11+.
+# pnpm v11 replaced the old `onlyBuiltDependencies` setting with the `allowBuilds`
+# map. Without this, pnpm errors on transitive build scripts (esbuild, sharp)
+# pulled in by `astro`, which breaks `astro check`'s internal dep status check.
+# This file is NOT shipped to npm (only index.ts, MetaTags.astro, schema.ts are).
+allowBuilds:
+  esbuild: true
+  sharp: true

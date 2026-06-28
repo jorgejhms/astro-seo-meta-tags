@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# astro local
+.astro/
+dist/
+
+# logs
+*.log
+npm-debug.log*
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Pi config files
+.pi/

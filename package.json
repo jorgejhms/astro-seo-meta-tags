@@ -1,0 +1,52 @@
+{
+  "name": "@jorgejhms/astro-seo-meta-tags",
+  "version": "0.1.0",
+  "description": "A drop-in Astro component for SEO meta tags: Open Graph, Twitter Cards, canonical URLs and JSON-LD structured data (Product schema).",
+  "license": "MIT",
+  "author": "Jorge Jhms",
+  "type": "module",
+  "engines": {
+    "node": ">=18.20.8"
+  },
+  "homepage": "https://github.com/jorgejhms/astro-seo-meta-tags#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jorgejhms/astro-seo-meta-tags.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jorgejhms/astro-seo-meta-tags/issues"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./MetaTags.astro": "./MetaTags.astro",
+    "./schema": "./schema.ts"
+  },
+  "files": [
+    "index.ts",
+    "MetaTags.astro",
+    "schema.ts"
+  ],
+  "keywords": [
+    "astro-component",
+    "withastro",
+    "astro",
+    "seo",
+    "meta-tags",
+    "open-graph",
+    "twitter-cards",
+    "json-ld",
+    "structured-data",
+    "schema.org"
+  ],
+  "scripts": {
+    "check": "astro check"
+  },
+  "peerDependencies": {
+    "astro": "^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "astro": "^7.0.3",
+    "typescript": "^6.0.3"
+  }
+}
