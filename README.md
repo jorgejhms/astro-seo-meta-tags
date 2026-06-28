@@ -154,4 +154,9 @@ npm pack --dry-run
 
 ## License
 
-[MIT](./LICENSE)
+[Mozilla Public License Version 2.0](./LICENSE) (MPL-2.0).
+
+MPL-2.0 is a weak copyleft license: you can use, modify and distribute this
+component in projects of any license (including proprietary), but any
+modifications you make to **these component files themselves** must be
+redistributed under MPL-2.0 with source available.
