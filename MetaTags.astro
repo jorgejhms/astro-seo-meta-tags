@@ -1,0 +1,118 @@
+---
+import {
+  generateProductSchema,
+  sanitizeJsonLd,
+  type ProductSchemaInput,
+} from "./schema";
+
+export interface Props {
+  /** Page <title>; also used for og:title and twitter:title. */
+  title: string;
+  /** Meta description; also used for og:description and twitter:description. */
+  description: string;
+  /** Comma-separated meta keywords. */
+  keywords?: string;
+  /** Document author. */
+  author?: string;
+  /** Copyright notice. */
+  copyright?: string;
+  /** Theme color, e.g. "#ffffff". */
+  themeColor?: string;
+  /** Social share / og:image / twitter:image URL. */
+  featuredImage?: string;
+  /** Open Graph object type. @default "website" */
+  type?: string;
+  /** Canonical page URL override. Defaults to the current Astro URL. */
+  canonicalUrl?: string;
+  /**
+   * Base site origin (e.g. "https://example.com"). Defaults to `Astro.site`.
+   * Used to resolve the canonical URL and forwarded to `productSchema`.
+   */
+  siteUrl?: string;
+  /** Twitter card type, e.g. "summary_large_image". */
+  twitterCard?: string;
+  /** Twitter @handle of the site, e.g. "@youraccount". */
+  twitterSite?: string;
+  /** Additional Open Graph properties, e.g. `{ locale: "es_PE", site_name: "..." }`. */
+  ogProperties?: Record<string, string>;
+  /** Product structured data for JSON-LD. */
+  productSchema?: ProductSchemaInput;
+  /** Emit `noindex, nofollow` instead of `index, follow`. @default false */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  keywords,
+  author,
+  copyright,
+  themeColor,
+  featuredImage,
+  type = "website",
+  canonicalUrl,
+  siteUrl,
+  twitterCard,
+  twitterSite,
+  ogProperties,
+  productSchema,
+  noindex = false,
+} = Astro.props;
+
+// Canonical URL: explicit override > resolved from siteUrl/Astro.site > current path.
+const baseOrigin = siteUrl ?? Astro.site?.href;
+const resolvedCanonical = canonicalUrl
+  ? canonicalUrl
+  : baseOrigin
+    ? new URL(Astro.url.pathname, baseOrigin).href
+    : Astro.url.pathname;
+
+// Forward the site origin to the schema generator so relative URLs become absolute.
+const productSchemaJson =
+  productSchema != null
+    ? generateProductSchema({
+        siteUrl: baseOrigin?.replace(/\/$/, ""),
+        ...productSchema,
+      })
+    : null;
+---
+
+<meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+{author && <meta name="author" content={author} />}
+{copyright && <meta name="copyright" content={copyright} />}
+{themeColor && <meta name="theme-color" content={themeColor} />}
+
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+{keywords && <meta name="keywords" content={keywords} />}
+<link rel="canonical" href={resolvedCanonical} />
+
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{featuredImage && <meta property="og:image" content={featuredImage} />}
+<meta property="og:url" content={resolvedCanonical} />
+<meta property="og:type" content={type} />
+
+{
+  ogProperties &&
+    Object.entries(ogProperties).map(([property, content]) => (
+      <meta property={`og:${property}`} content={content} />
+    ))
+}
+
+{twitterCard && <meta name="twitter:card" content={twitterCard} />}
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{featuredImage && <meta name="twitter:image" content={featuredImage} />}
+{twitterSite && <meta name="twitter:site" content={twitterSite} />}
+
+{
+  productSchemaJson && (
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={sanitizeJsonLd(JSON.stringify(productSchemaJson))}
+    />
+  )
+}
