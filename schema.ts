@@ -11,6 +11,14 @@
  * domains/currencies). Everything domain-specific is passed in by the consumer.
  */
 
+/**
+ * A single JSON-LD object, or a list of them.
+ *
+ * Each entry is rendered inside its own `<script type="application/ld+json">`
+ * and sanitized via {@link sanitizeJsonLd} before being embedded.
+ */
+export type JsonLd = Record<string, unknown> | Record<string, unknown>[];
+
 /** Common schema.org ItemAvailability values. The full `https://schema.org/X` URL is emitted. */
 export type ItemAvailability =
   | "InStock"

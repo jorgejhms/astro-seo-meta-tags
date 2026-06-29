@@ -7,72 +7,141 @@
 import {
   generateProductSchema,
   sanitizeJsonLd,
+  type JsonLd,
   type ProductSchemaInput,
 } from "./schema";
 
+/**
+ * Twitter Card configuration. Only the fields you set are emitted as
+ * `twitter:*` tags; everything else falls back to its Open Graph equivalent
+ * (Twitter reads `og:` automatically), so you no longer duplicate metadata.
+ */
+export interface TwitterOverride {
+  /** Twitter card type, e.g. `"summary_large_image"`. */
+  card?: string;
+  /** Twitter @handle of the site, e.g. `"@youraccount"`. */
+  site?: string;
+  /** Twitter @handle of the content author. */
+  creator?: string;
+  /** Explicit `twitter:title`. Omit to fall back to `og:title`. */
+  title?: string;
+  /** Explicit `twitter:description`. Omit to fall back to `og:description`. */
+  description?: string;
+  /** Explicit `twitter:image`. Omit to fall back to `og:image`. */
+  image?: string;
+  /** Alt text for the Twitter card image. */
+  imageAlt?: string;
+}
+
 export interface Props {
-  /** Page <title>; also used for og:title and twitter:title. */
+  /** Page `<title>`; also used for `og:title`. */
   title: string;
-  /** Meta description; also used for og:description and twitter:description. */
+  /** Meta description; also used for `og:description`. */
   description: string;
+  /** Title template with a `%s` placeholder for the title, e.g. `"%s | My Site"`. */
+  titleTemplate?: string;
   /** Comma-separated meta keywords. */
   keywords?: string;
   /** Document author. */
   author?: string;
   /** Copyright notice. */
   copyright?: string;
-  /** Theme color, e.g. "#ffffff". */
+  /** Theme color, e.g. `"#ffffff"`. */
   themeColor?: string;
-  /** Social share / og:image / twitter:image URL. */
+  /** Social share / `og:image` URL. */
   featuredImage?: string;
-  /** Open Graph object type. @default "website" */
+  /** `og:image` width in pixels (recommended for rich previews / Google Discover). */
+  ogImageWidth?: number | string;
+  /** `og:image` height in pixels. */
+  ogImageHeight?: number | string;
+  /** `og:image` alt text. */
+  ogImageAlt?: string;
+  /** Open Graph object type. @default `"website"` */
   type?: string;
   /** Canonical page URL override. Defaults to the current Astro URL. */
   canonicalUrl?: string;
   /**
-   * Base site origin (e.g. "https://example.com"). Defaults to `Astro.site`.
+   * Base site origin (e.g. `"https://example.com"`). Defaults to `Astro.site`.
    * Used to resolve the canonical URL and forwarded to `productSchema`.
    */
   siteUrl?: string;
-  /** Twitter card type, e.g. "summary_large_image". */
+  /** Keep query params on the canonical URL. @default `false` (UTM-safe) */
+  preserveQueryParams?: boolean;
+  /**
+   * Twitter Card configuration. Prefer this over the legacy `twitterCard` /
+   * `twitterSite` props. Only the `twitter:*` tags you set here are emitted.
+   */
+  twitter?: TwitterOverride;
+  /** Legacy Twitter card type alias for `twitter.card`. */
   twitterCard?: string;
-  /** Twitter @handle of the site, e.g. "@youraccount". */
+  /** Legacy Twitter @handle alias for `twitter.site`. */
   twitterSite?: string;
   /** Additional Open Graph properties, e.g. `{ locale: "es_PE", site_name: "..." }`. */
   ogProperties?: Record<string, string>;
   /** Product structured data for JSON-LD. */
   productSchema?: ProductSchemaInput;
-  /** Emit `noindex, nofollow` instead of `index, follow`. @default false */
+  /** Arbitrary JSON-LD object(s), sanitized and rendered as `<script type="application/ld+json">`. */
+  jsonLd?: JsonLd;
+  /** Verbatim robots directive. Overrides the computed default. */
+  robots?: string;
+  /** Emit `noindex, nofollow`. Ignored when `robots` is set. @default `false` */
   noindex?: boolean;
 }
 
 const {
   title,
   description,
+  titleTemplate,
   keywords,
   author,
   copyright,
   themeColor,
   featuredImage,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageAlt,
   type = "website",
   canonicalUrl,
   siteUrl,
+  preserveQueryParams = false,
+  twitter,
   twitterCard,
   twitterSite,
   ogProperties,
   productSchema,
+  jsonLd,
+  robots,
   noindex = false,
 } = Astro.props;
 
+// Resolved <title> (also feeds og:title / twitter:title fallback).
+const resolvedTitle = titleTemplate ? titleTemplate.replace("%s", title) : title;
+
 // Canonical URL: explicit override > resolved from siteUrl/Astro.site > current path.
 const baseOrigin = siteUrl ?? Astro.site?.href;
-const resolvedCanonical = canonicalUrl
+let resolvedCanonical = canonicalUrl
   ? canonicalUrl
   : baseOrigin
     ? new URL(Astro.url.pathname, baseOrigin).href
     : Astro.url.pathname;
 
-// Forward the site origin to the schema generator so relative URLs become absolute.
+// Strip the query string by default so UTM/tracking params don't fragment the canonical.
+if (!preserveQueryParams) {
+  const queryIndex = resolvedCanonical.indexOf("?");
+  if (queryIndex !== -1) resolvedCanonical = resolvedCanonical.slice(0, queryIndex);
+}
+
+// Robots directive: explicit override > enriched default. The default always
+// advertises maximum snippet/image/video sizes (Yoast-style).
+const resolvedRobots =
+  robots ??
+  `${noindex ? "noindex, nofollow" : "index, follow"}, max-snippet:-1, max-image-preview:large, max-video-preview:-1`;
+
+// Twitter card / site resolve from the rich object or the legacy aliases.
+const twitterCardType = twitter?.card ?? twitterCard;
+const twitterSiteHandle = twitter?.site ?? twitterSite;
+
+// Assemble the JSON-LD blocks: productSchema + arbitrary jsonLd, each sanitized.
 const productSchemaJson =
   productSchema != null
     ? generateProductSchema({
@@ -80,22 +149,38 @@ const productSchemaJson =
         ...productSchema,
       })
     : null;
+
+const jsonLdBlocks: Record<string, unknown>[] = [];
+if (productSchemaJson) jsonLdBlocks.push(productSchemaJson);
+if (jsonLd) {
+  if (Array.isArray(jsonLd)) jsonLdBlocks.push(...jsonLd);
+  else jsonLdBlocks.push(jsonLd);
+}
 ---
 
-<meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+<meta name="robots" content={resolvedRobots} />
 {author && <meta name="author" content={author} />}
 {copyright && <meta name="copyright" content={copyright} />}
 {themeColor && <meta name="theme-color" content={themeColor} />}
 
-<title>{title}</title>
-<meta name="title" content={title} />
+<title>{resolvedTitle}</title>
+<meta name="title" content={resolvedTitle} />
 <meta name="description" content={description} />
 {keywords && <meta name="keywords" content={keywords} />}
-<link rel="canonical" href={resolvedCanonical} />
 
-<meta property="og:title" content={title} />
+{/* Canonical is omitted when noindex is set, per Google's recommendation. */}
+{!noindex && <link rel="canonical" href={resolvedCanonical} />}
+
+<meta property="og:title" content={resolvedTitle} />
 <meta property="og:description" content={description} />
 {featuredImage && <meta property="og:image" content={featuredImage} />}
+{featuredImage && ogImageWidth != null && (
+  <meta property="og:image:width" content={String(ogImageWidth)} />
+)}
+{featuredImage && ogImageHeight != null && (
+  <meta property="og:image:height" content={String(ogImageHeight)} />
+)}
+{ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
 <meta property="og:url" content={resolvedCanonical} />
 <meta property="og:type" content={type} />
 
@@ -106,18 +191,24 @@ const productSchemaJson =
     ))
 }
 
-{twitterCard && <meta name="twitter:card" content={twitterCard} />}
-<meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
-{featuredImage && <meta name="twitter:image" content={featuredImage} />}
-{twitterSite && <meta name="twitter:site" content={twitterSite} />}
+{/* Twitter: card/site/creator plus only the explicit overrides are emitted;
+    the rest fall back to the og:* equivalents automatically. */}
+{twitterCardType && <meta name="twitter:card" content={twitterCardType} />}
+{twitterSiteHandle && <meta name="twitter:site" content={twitterSiteHandle} />}
+{twitter?.creator && <meta name="twitter:creator" content={twitter.creator} />}
+{twitter?.title && <meta name="twitter:title" content={twitter.title} />}
+{twitter?.description && (
+  <meta name="twitter:description" content={twitter.description} />
+)}
+{twitter?.image && <meta name="twitter:image" content={twitter.image} />}
+{twitter?.imageAlt && <meta name="twitter:image:alt" content={twitter.imageAlt} />}
 
 {
-  productSchemaJson && (
+  jsonLdBlocks.map((block) => (
     <script
       type="application/ld+json"
       is:inline
-      set:html={sanitizeJsonLd(JSON.stringify(productSchemaJson))}
+      set:html={sanitizeJsonLd(JSON.stringify(block))}
     />
-  )
+  ))
 }

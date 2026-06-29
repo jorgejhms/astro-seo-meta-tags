@@ -4,9 +4,13 @@ A drop-in [Astro](https://astro.build) component for SEO meta tags: **Open Graph
 
 - ✅ One component, all the head tags you usually need.
 - ✅ Open Graph + Twitter Card support out of the box.
-- ✅ Canonical URL resolved automatically from `Astro.site` (or an explicit override).
-- ✅ Generic `Product` JSON-LD via `generateProductSchema()` — no CMS coupling.
+- ✅ Canonical URL resolved automatically from `Astro.site` (or an explicit override), with query params (UTM, …) stripped by default.
+- ✅ Canonical omitted automatically when `noindex` is set (per Google's recommendation).
+- ✅ Robots enriched by default (`max-snippet:-1`, `max-image-preview:large`, `max-video-preview:-1`), fully overridable.
+- ✅ Twitter Card dedup: only the `twitter:*` tags you set are emitted, the rest fall back to Open Graph.
+- ✅ Generic `Product` JSON-LD via `generateProductSchema()` — plus an `jsonLd` prop for arbitrary structured data.
 - ✅ Safe JSON-LD embedding (escapes `</script>` breakouts).
+- ✅ **SSR & Edge-safe by design**: no `fs`, no `child_process`, no build-time integration — renders identically in SSG, SSR (Node), and Edge runtimes.
 - ✅ Published as native `.astro` + `.ts` (no build step, per [Astro's packaging guide](https://docs.astro.build/en/reference/publish-to-npm/)).
 
 ## Installation
@@ -27,10 +31,13 @@ import { MetaTags } from "@jorgejhms/astro-seo-meta-tags";
 
 <MetaTags
   title="Kind of Blue — Miles Davis (180g Vinyl)"
+  titleTemplate="%s | Example Records"
   description="1959 jazz masterpiece, 180g audiophile pressing. In stock, ships worldwide."
   featuredImage="https://example.com/img/kind-of-blue.jpg"
-  twitterCard="summary_large_image"
-  twitterSite="@examplerecords"
+  ogImageWidth={1200}
+  ogImageHeight={675}
+  ogImageAlt="Kind of Blue album cover"
+  twitter={{ card: "summary_large_image", site: "@examplerecords" }}
   ogProperties={{
     locale: "en_US",
     site_name: "Example Records",
@@ -79,27 +86,70 @@ const json = generateProductSchema({ /* ProductSchemaInput */ });
 const safe = sanitizeJsonLd(JSON.stringify(json)); // for set:html
 ```
 
+## Arbitrary JSON-LD
+
+Need a schema type other than `Product` (e.g. `Article`, `WebPage`, `Organization`)? Pass
+any object — or an array of objects — via `jsonLd`. Each is sanitized and rendered in its
+own `<script type="application/ld+json">`, alongside any `productSchema` you also provide.
+
+```astro
+---
+import { MetaTags, type JsonLd } from "@jorgejhms/astro-seo-meta-tags";
+
+const graph: JsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Example Records",
+  url: "https://example.com",
+};
+---
+
+<MetaTags
+  title="About Example Records"
+  description="..."
+  jsonLd={graph}
+/>
+```
+
+## SSR & Edge compatibility
+
+The component and its helpers contain **no** `node:*`, `fs`, `child_process`, or build-time
+hooks — only `Astro.url` / `Astro.site`, the `URL` constructor, and plain string ops. It
+therefore renders identically in:
+
+- **Static generation (SSG)** — the default.
+- **SSR on Node** (e.g. `@astrojs/node`).
+- **SSR on the edge** (Cloudflare Workers/Pages, Vercel Edge) where Node APIs are unavailable.
+
 ## Props
 
 ### `<MetaTags />`
 
 | Prop           | Type                          | Default       | Description                                                          |
 | -------------- | ----------------------------- | ------------- | -------------------------------------------------------------------- |
-| `title`        | `string`                      | — *(required)*| Page `<title>`; also `og:title` and `twitter:title`.                |
-| `description`  | `string`                      | — *(required)*| Meta description; also `og:description` and `twitter:description`.  |
+| `title`        | `string`                      | — *(required)*| Page `<title>`; also `og:title`.                                    |
+| `titleTemplate`| `string`                      | —             | Title template with a `%s` placeholder, e.g. `"%s \| My Site"`.      |
+| `description`  | `string`                      | — *(required)*| Meta description; also `og:description`.                            |
 | `keywords`     | `string`                      | —             | Comma-separated meta keywords.                                       |
 | `author`       | `string`                      | —             | `<meta name="author">`.                                              |
 | `copyright`    | `string`                      | —             | `<meta name="copyright">`.                                           |
 | `themeColor`   | `string`                      | —             | `<meta name="theme-color">` (e.g. `"#ffffff"`).                      |
-| `featuredImage`| `string`                      | —             | `og:image` / `twitter:image` URL.                                    |
+| `featuredImage`| `string`                      | —             | `og:image` URL.                                                      |
+| `ogImageWidth` | `number \| string`            | —             | `og:image:width` (recommended for Google Discover).                 |
+| `ogImageHeight`| `number \| string`            | —             | `og:image:height`.                                                   |
+| `ogImageAlt`   | `string`                      | —             | `og:image:alt`.                                                      |
 | `type`         | `string`                      | `"website"`   | Open Graph `og:type`.                                                |
 | `canonicalUrl` | `string`                      | current URL   | Canonical URL override.                                              |
 | `siteUrl`      | `string`                      | `Astro.site`  | Base origin for canonical URL + schema URL resolution.              |
-| `twitterCard`  | `string`                      | —             | Twitter card type (e.g. `"summary_large_image"`).                   |
-| `twitterSite`  | `string`                      | —             | Twitter `@handle`.                                                   |
+| `preserveQueryParams` | `boolean`              | `false`       | Keep query params on the canonical (default strips UTM, etc.).       |
+| `twitter`      | `TwitterOverride`             | —             | Twitter Card config. Only set `twitter:*` tags are emitted.          |
+| `twitterCard`  | `string`                      | —             | *(legacy alias for `twitter.card`)*.                                 |
+| `twitterSite`  | `string`                      | —             | *(legacy alias for `twitter.site`)*.                                 |
 | `ogProperties` | `Record<string, string>`      | —             | Extra `og:*` properties (e.g. `{ locale, site_name }`).             |
 | `productSchema`| `ProductSchemaInput`          | —             | Builds and renders a Product JSON-LD block.                          |
-| `noindex`      | `boolean`                     | `false`       | Emit `noindex, nofollow` instead of `index, follow`.                |
+| `jsonLd`       | `JsonLd`                      | —             | Arbitrary JSON-LD object(s), sanitized, rendered as `ld+json`.       |
+| `robots`       | `string`                      | *(enriched)*  | Verbatim robots directive; overrides the computed default.           |
+| `noindex`      | `boolean`                     | `false`       | Emit `noindex, nofollow` (also omits canonical). Ignored if `robots` set. |
 
 ### `ProductSchemaInput`
 
