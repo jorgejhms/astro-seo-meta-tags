@@ -14,5 +14,6 @@ npm-debug.log*
 .vscode/
 .idea/
 
-# Pi config files
+# Agent config files
 .pi/
+.opencode/
