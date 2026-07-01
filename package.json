@@ -18,13 +18,11 @@
   },
   "exports": {
     ".": "./index.ts",
-    "./MetaTags.astro": "./MetaTags.astro",
-    "./schema": "./schema.ts"
+    "./schema": "./src/schema.ts"
   },
   "files": [
-    "index.ts",
-    "MetaTags.astro",
-    "schema.ts"
+    "src",
+    "index.ts"
   ],
   "keywords": [
     "astro-component",

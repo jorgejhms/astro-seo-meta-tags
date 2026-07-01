@@ -9,17 +9,31 @@ Notes for OpenCode sessions working in `@jorgejhms/astro-seo-meta-tags`
 - There is **no build, test, lint, or format script**. Don't assume one exists or add one unless asked.
 - Package manager is **pnpm** (see `pnpm-lock.yaml`).
 
-## Source-is-publish (no build step)
+## Package layout (Astro component template)
 
-This package is published as **raw `.astro` + `.ts`** per Astro's packaging guide — there is no compile step and no `dist/`. Edit source files directly; they ship as-is.
+This package follows Astro's official component template layout (`npm create astro -- --template component`):
 
-- Only the three files in `package.json` `"files"` are published: `index.ts`, `MetaTags.astro`, `schema.ts`.
-- **Any new module must be added to BOTH `"files"` and `"exports"`** to be importable after publish. Preview with `pnpm pack --dry-run`.
-- `index.ts` is a barrel re-export. `MetaTags.astro` is the component. `schema.ts` holds framework-agnostic JSON-LD helpers (`generateProductSchema`, `sanitizeJsonLd`, types) and is deliberately free of project-specific coupling — keep it that way.
+```
+seo-meta-tags/
+├── index.ts          # package entry point / barrel (re-exports from src/)
+├── src/
+│   ├── MetaTags.astro
+│   └── schema.ts
+├── package.json
+├── tsconfig.json
+└── pnpm-workspace.yaml
+```
+
+This package is published as **raw `.astro` + `.ts`** — there is no compile step and no `dist/`. Edit source files directly; they ship as-is.
+
+- `index.ts` is the only entry point and lives at the root. It re-exports the component and helpers from `src/`. All public API goes through `index.ts` (plus the documented `/schema` subpath).
+- Component source files live under `src/`. Only `src` + `index.ts` are listed in `package.json` `"files"` — that is what ships to npm. Preview with `pnpm pack --dry-run`.
+- `src/MetaTags.astro` is the component. `src/schema.ts` holds framework-agnostic JSON-LD helpers (`generateProductSchema`, `sanitizeJsonLd`, types) and is deliberately free of project-specific coupling — keep it that way.
+- A new component/module goes in `src/`; if it must be importable by name, also re-export it from `index.ts`.
 
 ## pnpm-workspace.yaml is NOT a monorepo
 
-`pnpm-workspace.yaml` exists solely for the pnpm 11+ `allowBuilds` fix (esbuild/sharp), which `astro check` needs. This is a single package, not a workspace. Do not treat it as a monorepo.
+`pnpm-workspace.yaml` exists solely for the pnpm 11+ `allowBuilds` fix (esbuild/sharp), which `astro check` needs. This is a single package with a flat `src/` layout, not a workspace. Do not treat it as a monorepo.
 
 ## Local dev
 

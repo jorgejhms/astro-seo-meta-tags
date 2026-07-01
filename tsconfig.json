@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*.ts", "**/*.astro"],
-  "exclude": ["dist", "demo", "node_modules"],
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "demo"],
   "compilerOptions": {
     "jsx": "preserve"
   }
