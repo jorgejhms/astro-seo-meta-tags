@@ -25,6 +25,9 @@
     "src",
     "index.ts"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "keywords": [
     "astro-component",
     "withastro",
