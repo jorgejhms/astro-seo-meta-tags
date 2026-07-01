@@ -51,6 +51,7 @@ Versioning + changelog are automated with [commit-and-tag-version](https://githu
 
 ## Conventions
 
+- **Commit messages are in English**, following conventional commits (`type(scope): subject`). This matches the existing history and feeds the auto-generated changelog (see Releasing).
 - TypeScript uses `astro/tsconfigs/strict` — keep types strict.
 - Source files carry **MPL-2.0** headers; preserve them on new files.
 - `sanitizeJsonLd()` escapes `<` to prevent `</script>` breakouts when embedding JSON-LD. Never bypass it or drop the escaping.
