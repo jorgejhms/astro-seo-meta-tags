@@ -4,12 +4,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
 // Copyright (c) 2026 Jorge Jhms.
-import {
-  generateProductSchema,
-  sanitizeJsonLd,
-  type JsonLd,
-  type ProductSchemaInput,
-} from "./schema";
+import { resolveJsonLd, sanitizeJsonLd, type JsonLd } from "./schema";
 
 /**
  * Twitter Card configuration. Only the fields you set are emitted as
@@ -62,7 +57,8 @@ export interface Metadata {
   canonicalUrl?: string;
   /**
    * Base site origin (e.g. `"https://example.com"`). Defaults to `Astro.site`.
-   * Used to resolve the canonical URL and forwarded to `productSchema`.
+   * Used to resolve the canonical URL and to turn relative `image`/`url` values
+   * inside `jsonLd` into absolute URLs.
    */
   siteUrl?: string;
   /** Keep query params on the canonical URL. @default `false` (UTM-safe) */
@@ -78,9 +74,7 @@ export interface Metadata {
   twitterSite?: string;
   /** Additional Open Graph properties, e.g. `{ locale: "es_PE", site_name: "..." }`. */
   ogProperties?: Record<string, string>;
-  /** Product structured data for JSON-LD. */
-  productSchema?: ProductSchemaInput;
-  /** Arbitrary JSON-LD object(s), sanitized and rendered as `<script type="application/ld+json">`. */
+  /** Arbitrary JSON-LD object(s). Relative `image`/`url` values are resolved against `siteUrl`; each block is sanitized and rendered as `<script type="application/ld+json">`. */
   jsonLd?: JsonLd;
   /** Verbatim robots directive. Overrides the computed default. */
   robots?: string;
@@ -112,7 +106,6 @@ const {
   twitterCard,
   twitterSite,
   ogProperties,
-  productSchema,
   jsonLd,
   robots,
   noindex = false,
@@ -148,20 +141,13 @@ const resolvedRobots =
 const twitterCardType = twitter?.card ?? twitterCard;
 const twitterSiteHandle = twitter?.site ?? twitterSite;
 
-// Assemble the JSON-LD blocks: productSchema + arbitrary jsonLd, each sanitized.
-const productSchemaJson =
-  productSchema != null
-    ? generateProductSchema({
-        siteUrl: baseOrigin?.replace(/\/$/, ""),
-        ...productSchema,
-      })
-    : null;
-
+// Assemble the JSON-LD blocks: resolve relative image/url against the site
+// origin, then sanitize each block before embedding.
 const jsonLdBlocks: Record<string, unknown>[] = [];
-if (productSchemaJson) jsonLdBlocks.push(productSchemaJson);
 if (jsonLd) {
-  if (Array.isArray(jsonLd)) jsonLdBlocks.push(...jsonLd);
-  else jsonLdBlocks.push(jsonLd);
+  const resolved = resolveJsonLd(jsonLd, baseOrigin);
+  if (Array.isArray(resolved)) jsonLdBlocks.push(...resolved);
+  else jsonLdBlocks.push(resolved);
 }
 ---
 

@@ -28,7 +28,7 @@ This package is published as **raw `.astro` + `.ts`** — there is no compile st
 
 - `index.ts` is the only entry point and lives at the root. It re-exports the component and helpers from `src/`. All public API goes through `index.ts` (plus the documented `/schema` subpath).
 - Component source files live under `src/`. Only `src` + `index.ts` are listed in `package.json` `"files"` — that is what ships to npm. Preview with `pnpm pack --dry-run`.
-- `src/MetaTags.astro` is the component. `src/schema.ts` holds framework-agnostic JSON-LD helpers (`generateProductSchema`, `sanitizeJsonLd`, types) and is deliberately free of project-specific coupling — keep it that way.
+- `src/MetaTags.astro` is the component. `src/schema.ts` holds framework-agnostic JSON-LD helpers (`resolveJsonLd`, `sanitizeJsonLd`, `JsonLd`) and is deliberately free of project-specific coupling — keep it that way.
 - A new component/module goes in `src/`; if it must be importable by name, also re-export it from `index.ts`.
 
 ## pnpm-workspace.yaml is NOT a monorepo

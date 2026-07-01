@@ -10,11 +10,4 @@ export type {
   Metadata,
   TwitterOverride,
 } from "./src/MetaTags.astro";
-export {
-  generateProductSchema,
-  sanitizeJsonLd,
-  type JsonLd,
-  type ProductSchemaInput,
-  type ProductSeller,
-  type ItemAvailability,
-} from "./src/schema";
+export { resolveJsonLd, sanitizeJsonLd, type JsonLd } from "./src/schema";
