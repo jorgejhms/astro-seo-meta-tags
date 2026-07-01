@@ -5,6 +5,7 @@
 //
 // Copyright (c) 2026 Jorge Jhms.
 import { resolveJsonLd, sanitizeJsonLd, type JsonLd } from "./schema";
+import type { ImageMetadata } from "astro";
 
 /**
  * Twitter Card configuration. Only the fields you set are emitted as
@@ -43,8 +44,15 @@ export interface Metadata {
   copyright?: string;
   /** Theme color, e.g. `"#ffffff"`. */
   themeColor?: string;
-  /** Social share / `og:image` URL. */
-  featuredImage?: string;
+  /**
+   * Social share / `og:image`. Accepts the three image sources Astro documents:
+   * an imported `src/` image (`ImageMetadata`), a `public/` path (e.g.
+   * `"/og.jpg"`), or a full external URL (`"https://…"`). Relative values are
+   * resolved to an absolute URL against `siteUrl`/`Astro.site` (required by
+   * social crawlers). Imported images also expose their `width`/`height`, used
+   * to populate `ogImageWidth`/`ogImageHeight` when not set explicitly.
+   */
+  featuredImage?: string | ImageMetadata;
   /** `og:image` width in pixels (recommended for rich previews / Google Discover). */
   ogImageWidth?: number | string;
   /** `og:image` height in pixels. */
@@ -118,6 +126,33 @@ const resolvedTitle = titleTemplate
 
 // Canonical URL: explicit override > resolved from siteUrl/Astro.site > current path.
 const baseOrigin = siteUrl ?? Astro.site?.href;
+
+// og:image: normalize any of the three Astro image sources (an imported
+// ImageMetadata, a public/ path, or a full URL) to an absolute URL. Imported
+// images also carry width/height, used to populate og:image:width/height
+// unless overridden explicitly.
+function resolveOgImage(
+  image: string | ImageMetadata | undefined,
+  origin: string | undefined,
+): string | undefined {
+  if (!image) return undefined;
+  const raw = typeof image === "string" ? image : image.src;
+  if (/^(https?:)?\/\//i.test(raw)) return raw; // absolute (incl. protocol-relative)
+  if (!origin) return raw; // can't resolve — emit as-is
+  try {
+    return new URL(raw, origin).href;
+  } catch {
+    return raw;
+  }
+}
+
+const resolvedFeaturedImage = resolveOgImage(featuredImage, baseOrigin);
+const importedDims =
+  typeof featuredImage === "object" && featuredImage !== null
+    ? { width: featuredImage.width, height: featuredImage.height }
+    : undefined;
+const resolvedOgImageWidth = ogImageWidth ?? importedDims?.width;
+const resolvedOgImageHeight = ogImageHeight ?? importedDims?.height;
 let resolvedCanonical = canonicalUrl
   ? canonicalUrl
   : baseOrigin
@@ -166,15 +201,15 @@ if (jsonLd) {
 
 <meta property="og:title" content={resolvedTitle} />
 <meta property="og:description" content={description} />
-{featuredImage && <meta property="og:image" content={featuredImage} />}
+{resolvedFeaturedImage && <meta property="og:image" content={resolvedFeaturedImage} />}
 {
-  featuredImage && ogImageWidth != null && (
-    <meta property="og:image:width" content={String(ogImageWidth)} />
+  resolvedFeaturedImage && resolvedOgImageWidth != null && (
+    <meta property="og:image:width" content={String(resolvedOgImageWidth)} />
   )
 }
 {
-  featuredImage && ogImageHeight != null && (
-    <meta property="og:image:height" content={String(ogImageHeight)} />
+  resolvedFeaturedImage && resolvedOgImageHeight != null && (
+    <meta property="og:image:height" content={String(resolvedOgImageHeight)} />
   )
 }
 {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}

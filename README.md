@@ -80,6 +80,38 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 > Pulling metadata from a CMS, frontmatter or an API? The `metadata` object is plain data, so you can fetch it anywhere and pass it straight through — including into `jsonLd` (see below).
 
+### Images
+
+`featuredImage` (rendered as `og:image`) accepts the three image sources [Astro documents](https://docs.astro.build/en/guides/images/) and always resolves to an **absolute URL** (required by social crawlers):
+
+| Source | What you pass | Resolved to |
+| --- | --- | --- |
+| Imported (`src/`) | the `ImageMetadata` import | `image.src` → absolute against `site` |
+| `public/` | a root-relative path | `"/og.jpg"` → absolute against `site` |
+| External / CDN | a full URL | used as-is |
+
+Imported images are detected automatically; their built-in `width`/`height` also populate `og:image:width` / `og:image:height` unless you set them explicitly.
+
+```astro
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ogImage from "../assets/og.jpg"; // ImageMetadata
+---
+
+<BaseLayout
+  metadata={{
+    title: "Kind of Blue — Miles Davis",
+    description: "1959 jazz masterpiece.",
+    featuredImage: ogImage,                       // imported → .src resolved, dims auto-filled
+    // featuredImage: "/og.jpg",                   // from public/
+    // featuredImage: "https://cdn.example.com/og.jpg", // external
+    ogImageAlt: "Kind of Blue album cover",
+  }}
+/>
+```
+
+> `og:image` must be absolute. Set [`site`](https://docs.astro.build/en/reference/config-reference/#site) in `astro.config.mjs` so imported and `public/` paths resolve correctly.
+
 ### Structured data (JSON-LD)
 
 Pass any schema.org object — or an array of them — via `jsonLd`. Each is rendered in its own sanitized `<script type="application/ld+json">`. Relative URLs in the standard URL-bearing fields (`image`, `logo`, `url`) are resolved against your `site`, in any shape: a URL string, a list of strings, or an `ImageObject`.
@@ -150,9 +182,9 @@ The component and its helpers contain **no** `node:*`, `fs`, `child_process`, or
 | `author` | `string` | — | `<meta name="author">`. |
 | `copyright` | `string` | — | `<meta name="copyright">`. |
 | `themeColor` | `string` | — | `<meta name="theme-color">` (e.g. `"#ffffff"`). |
-| `featuredImage` | `string` | — | `og:image` URL. |
-| `ogImageWidth` | `number \| string` | — | `og:image:width` (recommended for Google Discover). |
-| `ogImageHeight` | `number \| string` | — | `og:image:height`. |
+| `featuredImage` | `string \| ImageMetadata` | — | `og:image`. Imported `src/` image, `public/` path, or full URL; resolved to an absolute URL. Imported images also fill `ogImageWidth`/`ogImageHeight`. |
+| `ogImageWidth` | `number \| string` | — | `og:image:width` (recommended for Google Discover). Auto-filled from imported images. |
+| `ogImageHeight` | `number \| string` | — | `og:image:height`. Auto-filled from imported images. |
 | `ogImageAlt` | `string` | — | `og:image:alt`. |
 | `type` | `string` | `"website"` | Open Graph `og:type`. |
 | `canonicalUrl` | `string` | current URL | Canonical URL override. |
