@@ -64,7 +64,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   metadata={{
     title: "Kind of Blue — Miles Davis (180g Vinyl)",
     titleTemplate: "%s | Example Records",
-    description: "1959 jazz masterpiece, 180g audiophile pressing. In stock, ships worldwide.",
+    description:
+      "1959 jazz masterpiece, 180g audiophile pressing. In stock, ships worldwide.",
     featuredImage: "https://example.com/img/kind-of-blue.jpg",
     ogImageWidth: 1200,
     ogImageHeight: 675,
@@ -85,11 +86,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 `featuredImage` (rendered as `og:image`) accepts the three image sources [Astro documents](https://docs.astro.build/en/guides/images/) and always resolves to an **absolute URL** (required by social crawlers):
 
-| Source | What you pass | Resolved to |
-| --- | --- | --- |
+| Source            | What you pass              | Resolved to                           |
+| ----------------- | -------------------------- | ------------------------------------- |
 | Imported (`src/`) | the `ImageMetadata` import | `image.src` → absolute against `site` |
-| `public/` | a root-relative path | `"/og.jpg"` → absolute against `site` |
-| External / CDN | a full URL | used as-is |
+| `public/`         | a root-relative path       | `"/og.jpg"` → absolute against `site` |
+| External / CDN    | a full URL                 | used as-is                            |
 
 Imported images are detected automatically; their built-in `width`/`height` also populate `og:image:width` / `og:image:height` unless you set them explicitly.
 
@@ -103,7 +104,7 @@ import ogImage from "../assets/og.jpg"; // ImageMetadata
   metadata={{
     title: "Kind of Blue — Miles Davis",
     description: "1959 jazz masterpiece.",
-    featuredImage: ogImage,                       // imported → .src resolved, dims auto-filled
+    featuredImage: ogImage, // imported → .src resolved, dims auto-filled
     // featuredImage: "/og.jpg",                   // from public/
     // featuredImage: "https://cdn.example.com/og.jpg", // external
     ogImageAlt: "Kind of Blue album cover",
@@ -122,7 +123,8 @@ Pass any schema.org object — or an array of them — via `jsonLd`. Each is ren
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const name = "Kind of Blue (180g Vinyl)";
-const description = "Miles Davis — 1959 jazz masterpiece, 180g audiophile pressing.";
+const description =
+  "Miles Davis — 1959 jazz masterpiece, 180g audiophile pressing.";
 
 const product = {
   "@context": "https://schema.org",
@@ -156,7 +158,10 @@ const product = {
 You can also resolve/sanitize manually with the exported helpers (e.g. when generating JSON-LD in an API endpoint):
 
 ```ts
-import { resolveJsonLd, sanitizeJsonLd } from "@jorgejhms/astro-seo-meta-tags/schema";
+import {
+  resolveJsonLd,
+  sanitizeJsonLd,
+} from "@jorgejhms/astro-seo-meta-tags/schema";
 
 const resolved = resolveJsonLd(jsonLdObject, "https://example.com");
 const safe = sanitizeJsonLd(JSON.stringify(resolved)); // for set:html
@@ -193,30 +198,30 @@ SEO_DESCRIPTION_MAX=155
 
 ### `<MetaTags metadata={...} />`
 
-| Field | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | — *(req.)* | Page `<title>`; also `og:title`. |
-| `titleTemplate` | `string` | — | Title template with a `%s` placeholder, e.g. `"%s \| My Site"`. |
-| `description` | `string` | — *(req.)* | Meta description; also `og:description`. |
-| `keywords` | `string` | — | Comma-separated meta keywords. |
-| `author` | `string` | — | `<meta name="author">`. |
-| `copyright` | `string` | — | `<meta name="copyright">`. |
-| `themeColor` | `string` | — | `<meta name="theme-color">` (e.g. `"#ffffff"`). |
-| `featuredImage` | `string \| ImageMetadata` | — | `og:image`. Imported `src/` image, `public/` path, or full URL; resolved to an absolute URL. Imported images also fill `ogImageWidth`/`ogImageHeight`. |
-| `ogImageWidth` | `number \| string` | — | `og:image:width` (recommended for Google Discover). Auto-filled from imported images. |
-| `ogImageHeight` | `number \| string` | — | `og:image:height`. Auto-filled from imported images. |
-| `ogImageAlt` | `string` | — | `og:image:alt`. |
-| `type` | `string` | `"website"` | Open Graph `og:type`. |
-| `canonicalUrl` | `string` | current URL | Canonical URL override. |
-| `siteUrl` | `string` | `Astro.site` | Base origin for canonical + JSON-LD URL resolution. |
-| `preserveQueryParams` | `boolean` | `false` | Keep query params on the canonical (default strips UTM, etc.). |
-| `twitter` | `TwitterOverride` | — | Twitter Card config. Only set `twitter:*` tags are emitted. |
-| `twitterCard` | `string` | — | *(legacy alias for `twitter.card`)*. |
-| `twitterSite` | `string` | — | *(legacy alias for `twitter.site`)*. |
-| `ogProperties` | `Record<string, string>` | — | Extra `og:*` properties (e.g. `{ locale, site_name }`). |
-| `jsonLd` | `JsonLd` | — | Arbitrary JSON-LD object(s); relative `image`/`logo`/`url` resolved against `siteUrl`, sanitized, rendered as `ld+json`. |
-| `robots` | `string` | *(enriched)* | Verbatim robots directive; overrides the computed default. |
-| `noindex` | `boolean` | `false` | Emit `noindex, nofollow` (also omits canonical). Ignored if `robots` is set. |
+| Field                 | Type                      | Default      | Description                                                                                                                                            |
+| --------------------- | ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`               | `string`                  | — _(req.)_   | Page `<title>`; also `og:title`.                                                                                                                       |
+| `titleTemplate`       | `string`                  | —            | Title template with a `%s` placeholder, e.g. `"%s \| My Site"`.                                                                                        |
+| `description`         | `string`                  | — _(req.)_   | Meta description; also `og:description`.                                                                                                               |
+| `keywords`            | `string`                  | —            | Comma-separated meta keywords.                                                                                                                         |
+| `author`              | `string`                  | —            | `<meta name="author">`.                                                                                                                                |
+| `copyright`           | `string`                  | —            | `<meta name="copyright">`.                                                                                                                             |
+| `themeColor`          | `string`                  | —            | `<meta name="theme-color">` (e.g. `"#ffffff"`).                                                                                                        |
+| `featuredImage`       | `string \| ImageMetadata` | —            | `og:image`. Imported `src/` image, `public/` path, or full URL; resolved to an absolute URL. Imported images also fill `ogImageWidth`/`ogImageHeight`. |
+| `ogImageWidth`        | `number \| string`        | —            | `og:image:width` (recommended for Google Discover). Auto-filled from imported images.                                                                  |
+| `ogImageHeight`       | `number \| string`        | —            | `og:image:height`. Auto-filled from imported images.                                                                                                   |
+| `ogImageAlt`          | `string`                  | —            | `og:image:alt`.                                                                                                                                        |
+| `type`                | `string`                  | `"website"`  | Open Graph `og:type`.                                                                                                                                  |
+| `canonicalUrl`        | `string`                  | current URL  | Canonical URL override.                                                                                                                                |
+| `siteUrl`             | `string`                  | `Astro.site` | Base origin for canonical + JSON-LD URL resolution.                                                                                                    |
+| `preserveQueryParams` | `boolean`                 | `false`      | Keep query params on the canonical (default strips UTM, etc.).                                                                                         |
+| `twitter`             | `TwitterOverride`         | —            | Twitter Card config. Only set `twitter:*` tags are emitted.                                                                                            |
+| `twitterCard`         | `string`                  | —            | _(legacy alias for `twitter.card`)_.                                                                                                                   |
+| `twitterSite`         | `string`                  | —            | _(legacy alias for `twitter.site`)_.                                                                                                                   |
+| `ogProperties`        | `Record<string, string>`  | —            | Extra `og:*` properties (e.g. `{ locale, site_name }`).                                                                                                |
+| `jsonLd`              | `JsonLd`                  | —            | Arbitrary JSON-LD object(s); relative `image`/`logo`/`url` resolved against `siteUrl`, sanitized, rendered as `ld+json`.                               |
+| `robots`              | `string`                  | _(enriched)_ | Verbatim robots directive; overrides the computed default.                                                                                             |
+| `noindex`             | `boolean`                 | `false`      | Emit `noindex, nofollow` (also omits canonical). Ignored if `robots` is set.                                                                           |
 
 ## License
 
