@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.4.0](https://github.com/jorgejhms/astro-seo-meta-tags/compare/v0.3.0...v0.4.0) (2026-07-01)
+
+
+### Features
+
+* **metatags:** warn in dev when title/description are too long ([b62f697](https://github.com/jorgejhms/astro-seo-meta-tags/commit/b62f69742ba64b423fc8a53421027db3a51042f4))
+
 ## [0.3.0](https://github.com/jorgejhms/astro-seo-meta-tags/compare/v0.2.1...v0.3.0) (2026-07-01)
 
 
