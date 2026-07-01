@@ -43,8 +43,8 @@
   "scripts": {
     "check": "astro check",
     "lint": "eslint .",
-    "format": "prettier 'src' 'index.ts' --write",
-    "format:check": "prettier 'src' 'index.ts' --check",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
     "release": "commit-and-tag-version"
   },
   "peerDependencies": {
