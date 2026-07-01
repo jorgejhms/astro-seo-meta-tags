@@ -22,46 +22,76 @@ npm install @jorgejhms/astro-seo-meta-tags
 
 `astro` is a peer dependency (Astro 4, 5, 6, or 7).
 
-## Quick start
+## Usage
 
-All page metadata goes through a single `metadata` prop:
+### Set it up in your base layout
+
+The most common pattern: render `<MetaTags />` **once** inside your site's base layout, then pass page-specific metadata to that layout from each page. The layout just forwards its `metadata` prop straight to the component — no duplication, no boilerplate per page.
+
+**1. Create a base layout** — `src/layouts/BaseLayout.astro`:
 
 ```astro
 ---
-import { MetaTags } from "@jorgejhms/astro-seo-meta-tags";
+import { MetaTags, type Metadata } from "@jorgejhms/astro-seo-meta-tags";
 
-const page = {
-  title: "Kind of Blue — Miles Davis (180g Vinyl)",
-  titleTemplate: "%s | Example Records",
-  description: "1959 jazz masterpiece, 180g audiophile pressing. In stock, ships worldwide.",
-  featuredImage: "https://example.com/img/kind-of-blue.jpg",
-  ogImageWidth: 1200,
-  ogImageHeight: 675,
-  ogImageAlt: "Kind of Blue album cover",
-  twitter: { card: "summary_large_image", site: "@examplerecords" },
-  ogProperties: { locale: "en_US", site_name: "Example Records" },
-};
+interface Props {
+  metadata: Metadata;
+}
+
+const { metadata } = Astro.props;
 ---
 
-<MetaTags metadata={page} />
+<!doctype html>
+<html lang="en">
+  <head>
+    <MetaTags metadata={metadata} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+```
+
+**2. Pass metadata from each page** — `src/pages/index.astro`:
+
+```astro
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  metadata={{
+    title: "Kind of Blue — Miles Davis (180g Vinyl)",
+    titleTemplate: "%s | Example Records",
+    description: "1959 jazz masterpiece, 180g audiophile pressing. In stock, ships worldwide.",
+    featuredImage: "https://example.com/img/kind-of-blue.jpg",
+    ogImageWidth: 1200,
+    ogImageHeight: 675,
+    ogImageAlt: "Kind of Blue album cover",
+    twitter: { card: "summary_large_image", site: "@examplerecords" },
+    ogProperties: { locale: "en_US", site_name: "Example Records" },
+  }}
+>
+  <!-- page content -->
+</BaseLayout>
 ```
 
 > Set [`site`](https://docs.astro.build/en/reference/config-reference/#site) in `astro.config.mjs` so canonical URLs — and relative JSON-LD images — resolve to absolute URLs automatically.
 
-## Structured data (JSON-LD)
+> Pulling metadata from a CMS, frontmatter or an API? The `metadata` object is plain data, so you can fetch it anywhere and pass it straight through — including into `jsonLd` (see below).
+
+### Structured data (JSON-LD)
 
 Pass any schema.org object — or an array of them — via `jsonLd`. Each is rendered in its own sanitized `<script type="application/ld+json">`. Relative URLs in the standard URL-bearing fields (`image`, `logo`, `url`) are resolved against your `site`, in any shape: a URL string, a list of strings, or an `ImageObject`.
 
-### E-commerce: Product
-
 ```astro
 ---
-import { MetaTags, type JsonLd } from "@jorgejhms/astro-seo-meta-tags";
+import BaseLayout from "../layouts/BaseLayout.astro";
 
 const name = "Kind of Blue (180g Vinyl)";
 const description = "Miles Davis — 1959 jazz masterpiece, 180g audiophile pressing.";
 
-const product: JsonLd = {
+const product = {
   "@context": "https://schema.org",
   "@type": "Product",
   name,
@@ -78,7 +108,7 @@ const product: JsonLd = {
 };
 ---
 
-<MetaTags
+<BaseLayout
   metadata={{
     title: name,
     description,
@@ -88,27 +118,7 @@ const product: JsonLd = {
 />
 ```
 
-> Need several blocks (e.g. a `Product` **and** a `BreadcrumbList`)? Pass an array: `jsonLd={[product, breadcrumbs]}`.
-
-### Other types
-
-`jsonLd` accepts any schema.org type — `Article`, `WebPage`, `Organization`, `FAQPage`, etc.:
-
-```astro
----
-import { MetaTags, type JsonLd } from "@jorgejhms/astro-seo-meta-tags";
-
-const org: JsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Example Records",
-  url: "https://example.com",
-  logo: "/logo.png", // resolved against your site
-};
----
-
-<MetaTags metadata={{ title: "About", description: "…", jsonLd: org }} />
-```
+`jsonLd` accepts any schema.org type — `Article`, `WebPage`, `Organization`, `FAQPage`, etc. Need several blocks (e.g. a `Product` **and** a `BreadcrumbList`)? Pass an array: `jsonLd={[product, breadcrumbs]}`.
 
 You can also resolve/sanitize manually with the exported helpers (e.g. when generating JSON-LD in an API endpoint):
 
@@ -119,7 +129,7 @@ const resolved = resolveJsonLd(jsonLdObject, "https://example.com");
 const safe = sanitizeJsonLd(JSON.stringify(resolved)); // for set:html
 ```
 
-## SSR & Edge compatibility
+### SSR & Edge compatibility
 
 The component and its helpers contain **no** `node:*`, `fs`, `child_process`, or build-time hooks — only `Astro.url` / `Astro.site`, the `URL` constructor, and plain string ops. It therefore renders identically in:
 
@@ -155,44 +165,6 @@ The component and its helpers contain **no** `node:*`, `fs`, `child_process`, or
 | `jsonLd` | `JsonLd` | — | Arbitrary JSON-LD object(s); relative `image`/`logo`/`url` resolved against `siteUrl`, sanitized, rendered as `ld+json`. |
 | `robots` | `string` | *(enriched)* | Verbatim robots directive; overrides the computed default. |
 | `noindex` | `boolean` | `false` | Emit `noindex, nofollow` (also omits canonical). Ignored if `robots` is set. |
-
-## Local development
-
-Astro packages don't need a build step, but you'll want a `demo/` project to develop and test the component against a real Astro app.
-
-```bash
-# 1. Install dev deps (astro, for type-checking)
-pnpm install
-
-# 2. (optional) create a demo app to develop against
-pnpm create astro demo -- --template minimal
-#    then inside demo/: pnpm add ../   (links this package)
-
-# 3. Type-check the package
-pnpm run check
-```
-
-## Publishing to npm
-
-> ⚠️ Make sure the `@jorgejhms` scope exists on your npm account, or change the package `name` first.
-
-Versioning + changelog are automated with [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version), driven by conventional commits:
-
-```bash
-pnpm run release                    # generates CHANGELOG.md, bumps version, commits and tags
-# In a 0.x package a BREAKING CHANGE normally bumps major — override per release if you want minor:
-pnpm run release -- --release-as 0.2.0
-
-npm publish --access public         # scoped packages default to restricted
-```
-
-Preview the published tarball first:
-
-```bash
-pnpm pack --dry-run
-```
-
-Only `index.ts` + `src/` are shipped (plus `package.json`, `README.md`, `LICENSE`).
 
 ## License
 
