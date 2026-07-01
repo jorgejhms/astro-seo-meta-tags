@@ -5,7 +5,11 @@
 // Copyright (c) 2026 Jorge Jhms.
 
 export { default as MetaTags, default } from "./MetaTags.astro";
-export type { Props as MetaTagsProps, TwitterOverride } from "./MetaTags.astro";
+export type {
+  Props as MetaTagsProps,
+  Metadata,
+  TwitterOverride,
+} from "./MetaTags.astro";
 export {
   generateProductSchema,
   sanitizeJsonLd,

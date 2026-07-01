@@ -33,7 +33,7 @@ export interface TwitterOverride {
   imageAlt?: string;
 }
 
-export interface Props {
+export interface Metadata {
   /** Page `<title>`; also used for `og:title`. */
   title: string;
   /** Meta description; also used for `og:description`. */
@@ -88,6 +88,10 @@ export interface Props {
   noindex?: boolean;
 }
 
+export interface Props {
+  metadata: Metadata;
+}
+
 const {
   title,
   description,
@@ -112,10 +116,12 @@ const {
   jsonLd,
   robots,
   noindex = false,
-} = Astro.props;
+} = Astro.props.metadata;
 
 // Resolved <title> (also feeds og:title / twitter:title fallback).
-const resolvedTitle = titleTemplate ? titleTemplate.replace("%s", title) : title;
+const resolvedTitle = titleTemplate
+  ? titleTemplate.replace("%s", title)
+  : title;
 
 // Canonical URL: explicit override > resolved from siteUrl/Astro.site > current path.
 const baseOrigin = siteUrl ?? Astro.site?.href;
@@ -128,7 +134,8 @@ let resolvedCanonical = canonicalUrl
 // Strip the query string by default so UTM/tracking params don't fragment the canonical.
 if (!preserveQueryParams) {
   const queryIndex = resolvedCanonical.indexOf("?");
-  if (queryIndex !== -1) resolvedCanonical = resolvedCanonical.slice(0, queryIndex);
+  if (queryIndex !== -1)
+    resolvedCanonical = resolvedCanonical.slice(0, queryIndex);
 }
 
 // Robots directive: explicit override > enriched default. The default always
@@ -174,12 +181,16 @@ if (jsonLd) {
 <meta property="og:title" content={resolvedTitle} />
 <meta property="og:description" content={description} />
 {featuredImage && <meta property="og:image" content={featuredImage} />}
-{featuredImage && ogImageWidth != null && (
-  <meta property="og:image:width" content={String(ogImageWidth)} />
-)}
-{featuredImage && ogImageHeight != null && (
-  <meta property="og:image:height" content={String(ogImageHeight)} />
-)}
+{
+  featuredImage && ogImageWidth != null && (
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+  )
+}
+{
+  featuredImage && ogImageHeight != null && (
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+  )
+}
 {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
 <meta property="og:url" content={resolvedCanonical} />
 <meta property="og:type" content={type} />
@@ -191,17 +202,25 @@ if (jsonLd) {
     ))
 }
 
-{/* Twitter: card/site/creator plus only the explicit overrides are emitted;
-    the rest fall back to the og:* equivalents automatically. */}
+{
+  /* Twitter: card/site/creator plus only the explicit overrides are emitted;
+    the rest fall back to the og:* equivalents automatically. */
+}
 {twitterCardType && <meta name="twitter:card" content={twitterCardType} />}
 {twitterSiteHandle && <meta name="twitter:site" content={twitterSiteHandle} />}
 {twitter?.creator && <meta name="twitter:creator" content={twitter.creator} />}
 {twitter?.title && <meta name="twitter:title" content={twitter.title} />}
-{twitter?.description && (
-  <meta name="twitter:description" content={twitter.description} />
-)}
+{
+  twitter?.description && (
+    <meta name="twitter:description" content={twitter.description} />
+  )
+}
 {twitter?.image && <meta name="twitter:image" content={twitter.image} />}
-{twitter?.imageAlt && <meta name="twitter:image:alt" content={twitter.imageAlt} />}
+{
+  twitter?.imageAlt && (
+    <meta name="twitter:image:alt" content={twitter.imageAlt} />
+  )
+}
 
 {
   jsonLdBlocks.map((block) => (
