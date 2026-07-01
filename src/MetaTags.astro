@@ -234,7 +234,11 @@ if (jsonLd) {
 
 <meta property="og:title" content={resolvedTitle} />
 <meta property="og:description" content={description} />
-{resolvedFeaturedImage && <meta property="og:image" content={resolvedFeaturedImage} />}
+{
+  resolvedFeaturedImage && (
+    <meta property="og:image" content={resolvedFeaturedImage} />
+  )
+}
 {
   resolvedFeaturedImage && resolvedOgImageWidth != null && (
     <meta property="og:image:width" content={String(resolvedOgImageWidth)} />
