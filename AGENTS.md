@@ -39,6 +39,14 @@ This package is published as **raw `.astro` + `.ts`** — there is no compile st
 
 A `demo/` folder may exist locally to develop against a real Astro app, but it is **excluded from type-checking** (`tsconfig.json`) and **not shipped**. Treat it as scratch space, not part of the package.
 
+## Releasing
+
+Versioning + changelog are automated with [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) (`pnpm run release`), driven by **conventional commits**.
+
+- `pnpm run release` generates/updates `CHANGELOG.md`, bumps `package.json` `version`, commits `chore(release): x.y.z` and tags `vx.y.z` from commits since the last tag.
+- The release commit + tag are local; `npm publish --access public` is still run manually afterward.
+- Conventional-commits tooling treats `BREAKING CHANGE` as a **major** bump. This package is `0.x`, where breaking changes should bump the **minor** — override per release with `pnpm run release -- --release-as 0.x.0`.
+
 ## Conventions
 
 - TypeScript uses `astro/tsconfigs/strict` — keep types strict.
