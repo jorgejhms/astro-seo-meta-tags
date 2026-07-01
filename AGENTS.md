@@ -5,8 +5,10 @@ Notes for OpenCode sessions working in `@jorgejhms/astro-seo-meta-tags`
 
 ## Commands
 
-- **Only verification command:** `pnpm run check` → `astro check` (type-checks `.ts` + `.astro`).
-- There is **no build, test, lint, or format script**. Don't assume one exists or add one unless asked.
+- **Type-checking (verification):** `pnpm run check` → `astro check` (type-checks `.ts` + `.astro`).
+- **Lint:** `pnpm run lint` → `eslint .`.
+- **Formatting:** `pnpm run format` → `prettier . --write` (whole repo, respects `.prettierignore`); use `pnpm run format:check` to verify without writing.
+- There is **no build or test script** — don't assume one exists or add one unless asked.
 - Package manager is **pnpm** (see `pnpm-lock.yaml`).
 
 ## Package layout (Astro component template)
