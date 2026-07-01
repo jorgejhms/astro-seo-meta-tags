@@ -124,6 +124,39 @@ const resolvedTitle = titleTemplate
   ? titleTemplate.replace("%s", title)
   : title;
 
+// Dev-only SEO length warnings: Google truncates long titles/snippets in the
+// SERPs. These only run in development (Vite strips `import.meta.env.DEV` in
+// production). Override the thresholds with the `SEO_TITLE_MAX` /
+// `SEO_DESCRIPTION_MAX` env vars; set either to `0` to disable that check.
+function resolveSeoLimit(value: unknown, fallback: number): number {
+  if (value == null || value === "") return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+const titleMaxLength = resolveSeoLimit(import.meta.env.SEO_TITLE_MAX, 65);
+const descriptionMaxLength = resolveSeoLimit(
+  import.meta.env.SEO_DESCRIPTION_MAX,
+  155,
+);
+if (
+  import.meta.env.DEV &&
+  titleMaxLength > 0 &&
+  resolvedTitle.length > titleMaxLength
+) {
+  console.warn(
+    `[MetaTags] <title> is ${resolvedTitle.length} characters (recommended max ${titleMaxLength}); Google may truncate it in search results:\n  ${resolvedTitle}`,
+  );
+}
+if (
+  import.meta.env.DEV &&
+  descriptionMaxLength > 0 &&
+  description.length > descriptionMaxLength
+) {
+  console.warn(
+    `[MetaTags] <meta name="description"> is ${description.length} characters (recommended max ${descriptionMaxLength}); Google may truncate the snippet in search results.`,
+  );
+}
+
 // Canonical URL: explicit override > resolved from siteUrl/Astro.site > current path.
 const baseOrigin = siteUrl ?? Astro.site?.href;
 

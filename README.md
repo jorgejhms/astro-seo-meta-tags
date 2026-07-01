@@ -10,6 +10,7 @@ A drop-in [Astro](https://astro.build) component for SEO meta tags: **Open Graph
 - ✅ Robots enriched by default (`max-snippet:-1`, `max-image-preview:large`, `max-video-preview:-1`), fully overridable.
 - ✅ Generic **JSON-LD** via the `jsonLd` prop for any schema.org type (Product, Article, Organization, …). Relative `image`/`logo`/`url` values are resolved to absolute URLs against your `site`.
 - ✅ Safe JSON-LD embedding (escapes `</script>` breakouts).
+- ✅ **Dev-only SEO warnings**: `console.warn` when your `<title>` or meta description exceed Google's recommended length — caught while you write, stripped from production.
 - ✅ **SSR & Edge-safe by design**: no `fs`, no `child_process`, no build-time integration — renders identically in SSG, SSR (Node), and Edge runtimes.
 - ✅ Published as native `.astro` + `.ts` (no build step, per [Astro's packaging guide](https://docs.astro.build/en/guides/integrations/#publishing-your-integration-to-npm)).
 
@@ -168,6 +169,25 @@ The component and its helpers contain **no** `node:*`, `fs`, `child_process`, or
 - **Static generation (SSG)** — the default.
 - **SSR on Node** (e.g. `@astrojs/node`).
 - **SSR on the edge** (Cloudflare Workers/Pages, Vercel Edge) where Node APIs are unavailable.
+
+### Dev-only SEO length warnings
+
+Google truncates long titles and meta descriptions in search results (by display width, not a fixed character count). While you're developing, `<MetaTags />` emits a `console.warn` when:
+
+- the rendered `<title>` exceeds **65** characters, or
+- the `<meta name="description">` exceeds **155** characters.
+
+These warnings are **dev-only** — guarded by `import.meta.env.DEV`, so Vite removes them from your production build (no runtime cost, no log noise).
+
+Tune (or disable) the thresholds with environment variables in your `.env`:
+
+```env
+# Defaults shown — set either to 0 to disable that check.
+SEO_TITLE_MAX=65
+SEO_DESCRIPTION_MAX=155
+```
+
+> The numbers aren't Google-mandated: there's no official character limit, and truncation is based on pixel width. 65 / 155 are sensible, widely-used defaults that correspond roughly to what Google typically displays.
 
 ## Props
 
