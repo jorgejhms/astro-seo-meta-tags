@@ -17,3 +17,10 @@ All notable changes to this project will be documented in this file. See [commit
 ### Features
 
 * **meta-tags:** improve SEO correctness and position as SSR/Edge-first ([87fc2f7](https://github.com/jorgejhms/astro-seo-meta-tags/commit/87fc2f77ef39e585766f014548ef8a451277ede2))
+
+## [0.1.0](https://github.com/jorgejhms/astro-seo-meta-tags/compare/e88a23c7102dac829a5f6898c2c30111ea5f0b6a...v0.1.0) (2026-06-28)
+
+
+### Features
+
+* add SEO MetaTags component with generic schema helpers ([e88a23c](https://github.com/jorgejhms/astro-seo-meta-tags/commit/e88a23c7102dac829a5f6898c2c30111ea5f0b6a))
