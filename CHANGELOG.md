@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.3.0](https://github.com/jorgejhms/astro-seo-meta-tags/compare/v0.2.1...v0.3.0) (2026-07-01)
+
+
+### Features
+
+* **image:** support Astro image sources for og:image ([ffcbe1d](https://github.com/jorgejhms/astro-seo-meta-tags/commit/ffcbe1db2942e837762a494ffeb923b1936db7aa))
+
 ## [0.2.1](https://github.com/jorgejhms/astro-seo-meta-tags/compare/v0.2.0...v0.2.1) (2026-07-01)
 
 ## [0.2.0](https://github.com/jorgejhms/astro-seo-meta-tags/compare/v0.1.0...v0.2.0) (2026-07-01)
