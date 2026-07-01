@@ -1,6 +1,6 @@
 {
   "name": "@jorgejhms/astro-seo-meta-tags",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A drop-in Astro component for SEO meta tags: Open Graph, Twitter Cards, canonical URLs and JSON-LD structured data (Product schema).",
   "license": "MPL-2.0",
   "author": "Jorge Meneses",
